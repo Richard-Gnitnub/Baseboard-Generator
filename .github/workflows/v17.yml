@@ -13,7 +13,7 @@ jobs:
   frame:
     name: V17 frame regression
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 45
     env:
       BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
@@ -49,6 +49,10 @@ jobs:
           # Keep the reviewed flange seating and its independent checks intact.
           if [[ "$BASE" != cb01b6177fd5c9f86975d1271e2080b249b24d58 ]]; then
             git diff --quiet "$BASE" HEAD -- v21 macro/Baseboard_V21.FCMacro
+          fi
+          # After V22 lands, preserve the collar pilot generator and its independent checks.
+          if [[ "$BASE" != bd125f3ebff8149038df0fc0a24f0d0024e422a2 ]]; then
+            git diff --quiet "$BASE" HEAD -- v22 macro/Baseboard_V22.FCMacro
           fi
       - name: Install the pinned FreeCAD 26.3 toolchain and test dependencies
         shell: bash
@@ -108,6 +112,22 @@ jobs:
           dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I -B v21/verify.py \
             --base "$BASE" --head "$HEAD_SHA" --output "$out"
           jq -e --arg sha "$GITHUB_SHA" '.status == "PASS" and .commit == $sha and .upper_brace == "Solid" and .flange_seat == "upper" and (.tests | length) == 114' "$out/receipt.json"
+      - name: Check V22 collar pilots and report measured line coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v22-evidence"
+          dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I -B v22/verify.py \
+            --base "$BASE" --head "$HEAD_SHA" --output "$out"
+          jq -e --arg sha "$GITHUB_SHA" '
+            .status == "PASS" and .commit == $sha and .upper_brace == "Solid" and
+            .flange_seat == "upper" and (.tests | length) == 148 and (.features | length) == 24 and
+            (.collar_pilots | .brace == 24 and .side == 12 and .end == 12 and
+              .diameter_mm == 2 and .depth_mm == 8 and .back_mm == 4)
+          ' "$out/receipt.json"
+          cmp "$out/coverage.svg" v22/coverage.svg
+          jq -r '"V22 macro coverage  **\(.macro_lines.covered) of \(.macro_lines.executable) lines**  ·  100% contract line and branch coverage"' \
+            "$out/receipt.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain the exact run for review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -146,5 +166,14 @@ jobs:
         with:
           name: v21-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/v21-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Retain V22 assembly, pilot measurements and coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: v22-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v22-evidence/
           if-no-files-found: error
           retention-days: 30
