@@ -2,6 +2,20 @@
 
 Build an editable plywood frame in FreeCAD 26.3 and compare it with the [original V17 model](reference/Baseboards_v17_Parametric.FCStd). This project is independent of installation-specific layouts.
 
+## V20 upper brace options
+
+Run [Baseboard_V20.FCMacro](macro/Baseboard_V20.FCMacro) in FreeCAD 26.3. Choose **Upper brace** and click **Build new board**. The option applies to all four corners. To change a saved assembly, open **12 - Corner brace and grid options (edit here)**, change `UpperBraceMode` and recompute. **Read active VarSets** copies a board's values into the dialog. **Reset to V20** selects Through. The comparison tab describes the last build.
+
+| Upper brace | Default board | Leg and wall slots |
+|---|---|---|
+| Off | 23 parts | No upper braces or upper wall slots. The leg passes through the lower brace. |
+| Through | 27 parts | Both notches open. Both slot sets present. Use this V19 default for an intermediate deck. |
+| Solid | 27 parts | The upper brace is a continuous panel with the same tabs. The leg ends at its underside. Use on the top deck. |
+
+The lower passage remains open in every mode. The locked leg is a 200 mm fit reference. In Solid its top follows the frame height minus the plywood thickness. At the default dimensions, its top is at Z 138 mm and its bottom at Z −62 mm. The leg axis, side collar and fixings stay in the same horizontal positions. The side panels are translucent and the upper faces are opaque for inspection.
+
+V17 to V19 upper switches import as Off or Through. V20 rejects an invalid selector and prevents builds with blocked lower passages. Read the live **Corner fit A** and **End panel fixings** statuses after manual edits. FreeCAD allows saving an invalid manual edit. The macro creates a new board and leaves the source file alone.
+
 ## V19 complete assembly
 
 Run [Baseboard_V19.FCMacro](macro/Baseboard_V19.FCMacro) in FreeCAD 26.3. Choose **Reset to V19** and **Build new board** for the approved placement A. Both brace layers and all leg passages start enabled. The outer panels and upper braces are translucent to expose the corner joints. Use **Save As** to keep the assembly.
@@ -42,6 +56,7 @@ git show "$base:policy/preflight.py" > "$scratch/preflight.py"
 .venv/bin/python -I scripts/verify.py --base "$base" --output "$scratch/v17"
 .venv/bin/python -I -B v18/verify.py --base "$base" --output "$scratch/v18"
 .venv/bin/python -I -B v19/verify.py --base "$base" --output "$scratch/v19"
+.venv/bin/python -I -B v20/verify.py --base "$base" --output "$scratch/v20"
 ```
 
 Each command refuses a reused output directory. Each writes a fresh board, raw test results, coverage and a receipt tied to the commit, tree, selected base, toolchain and input hashes. Never launch the internal GUI drivers manually. They are for disposable FreeCAD processes only.
@@ -58,9 +73,11 @@ V18 adds [six requirements](v18/acceptance.py) with 26 GUI checks, 15 native che
 
 V19 adds [eight requirements](v19/contract19.py) and 68 checks. The package test compares the three embedded accessory solids byte for byte with V17, even if the claimed checksums are replaced. FreeCAD checks local geometry, placed solids, actual flange contact, passages, wiring and the full reopened assembly. Negative cases include a missing brace, a shifted collar, an altered bore and a severed placement expression. V19 retains the 100% acceptance coverage and 96% macro line coverage gates.
 
+V20 adds [12 requirements](v20/contract20.py) with 44 GUI checks, 21 native checks and 25 defect cases. The GUI delivers a saved Solid board. Native checks compare the profiles with the original V17 pad, the corresponding wall slots, the V18 fixing pattern and the V19 stock. They exercise all modes, a height change, recomputation and reopening. The tests detect damage to geometry, selection order, expression links, test inventory and evidence. The V20 acceptance contract requires 100% statement and branch coverage. The actual macro must exercise at least 96% of its pinned executable line table.
+
 ## Review policy
 
-Use a feature branch and an owner-reviewed pull request. The required **V17 frame regression** runs on the proposed merge and validates its exact parents. Review workflow changes explicitly because GitHub reads the workflow from the proposed merge. The required job runs V17, V18 and V19. All three receipts must pass on the same commit. Each revision preserves its predecessors. After the first review of a revision, builds compare its generator and checks with the protected base before execution.
+Use a feature branch and an owner-reviewed pull request. The required **V17 frame regression** runs on the proposed merge and validates its exact parents. Review workflow changes explicitly because GitHub reads the workflow from the proposed merge. The required job runs V17, V18, V19 and V20. All four receipts must pass on the same commit. Each revision preserves its predecessors. After the first review of a revision, builds compare its generator and checks with the protected base before execution.
 
 Keep the V17 suite and golden inputs frozen. Develop future generators as separate revisions with their own requirements, tests and checks. Any change to the protected contract needs explicit owner review separate from the change relying on it. Do not refresh a reference from a generated board.
 
