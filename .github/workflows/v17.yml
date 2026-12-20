@@ -46,6 +46,10 @@ jobs:
           if [[ "$BASE" != 52228d7193c3b89940edd4479881e760eab70237 ]]; then
             git diff --quiet "$BASE" HEAD -- v20 macro/Baseboard_V20.FCMacro
           fi
+          # Keep the reviewed flange seating and its independent checks intact.
+          if [[ "$BASE" != cb01b6177fd5c9f86975d1271e2080b249b24d58 ]]; then
+            git diff --quiet "$BASE" HEAD -- v21 macro/Baseboard_V21.FCMacro
+          fi
       - name: Install the pinned FreeCAD 26.3 toolchain and test dependencies
         shell: bash
         run: |
@@ -96,6 +100,14 @@ jobs:
           dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I -B v20/verify.py \
             --base "$BASE" --head "$HEAD_SHA" --output "$out"
           jq -e --arg sha "$GITHUB_SHA" '.status == "PASS" and .commit == $sha and .upper_brace == "Solid" and (.tests | length) == 90' "$out/receipt.json"
+      - name: Verify V21 flange contact in Solid and lower seating in Through and Off
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v21-evidence"
+          dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I -B v21/verify.py \
+            --base "$BASE" --head "$HEAD_SHA" --output "$out"
+          jq -e --arg sha "$GITHUB_SHA" '.status == "PASS" and .commit == $sha and .upper_brace == "Solid" and .flange_seat == "upper" and (.tests | length) == 114' "$out/receipt.json"
       - name: Retain the exact run for review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -126,5 +138,13 @@ jobs:
         with:
           name: v20-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/v20-evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain V21 assembly and flange evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: v21-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v21-evidence/
           if-no-files-found: error
           retention-days: 30
