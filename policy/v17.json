@@ -1,0 +1,139 @@
+{
+  "reference": "reference/Baseboards_v17_Parametric.FCStd",
+  "reference_sha256": "603a4668cd4173362226b188256ab033520242fe4bcdd12ac2a8eb46f8d6eed0",
+  "macro": "macro/Baseboard_V17.FCMacro",
+  "macro_sha256": "cb9e0c2e56d05b83c0beb470e895b701f5d598456add2949a78e3f666ee1846c",
+  "definitions_sha256": "5c7e46e877a395482626dd38e5db26688d35764dc0d39b4fcb8f711a0c4e6914",
+  "freecad": [
+    "26",
+    "3",
+    "0",
+    "49480 (Git)"
+  ],
+  "occt": "8.0.2",
+  "flatpak": "9591d64259615bcd0fa7e2f2369b2630d8757963b0ec04e932efce2d02d78ea7",
+  "distance_mm": 1e-06,
+  "volume_mm3": 1e-06,
+  "native": [
+    "01-source",
+    "02-input",
+    "03-toolchain",
+    "04-inventory",
+    "05-saved",
+    "06-force",
+    "07-interfaces",
+    "08-parameters",
+    "09-passages",
+    "10-restore",
+    "11-reopen",
+    "12-missing",
+    "13-shift",
+    "14-stale",
+    "15-constraints",
+    "16-source-unchanged"
+  ],
+  "gui": [
+    "UI01-standalone",
+    "UI02-controls",
+    "UI03-invalid-length",
+    "UI04-invalid-inset",
+    "UI05-count-min",
+    "UI06-build",
+    "UI07-default-summary",
+    "UI08-delta",
+    "UI09-variant",
+    "UI10-isolation",
+    "UI11-moved-braces",
+    "UI12-reset",
+    "UI13-read",
+    "UI14-failed-build-cleanup",
+    "UI15-reopen-parametric",
+    "UI16-visible",
+    "UI17-close",
+    "UI18-complete-camera",
+    "UI19-zero-ply",
+    "UI20-shallow-frame",
+    "UI21-precision",
+    "UI22-foreign-document",
+    "UI23-no-document"
+  ],
+  "open": [
+    "OPEN01-original",
+    "OPEN02-read-original",
+    "OPEN03-compare-passages",
+    "OPEN04-original-unchanged",
+    "OPEN05-measured-ply",
+    "OPEN06-upper-braces",
+    "OPEN07-hash"
+  ],
+  "features": {
+    "V17-01": {
+      "requirement": "Preserve the native frame, expressions, six masters, 26 sketches and 373 constraints.",
+      "present": "04-inventory",
+      "missing": "15-constraints",
+      "corrupt": "14-stale"
+    },
+    "V17-02": {
+      "requirement": "Match every assembled part and its placement, with 46 contacts and zero interference over 105 pairs.",
+      "present": "07-interfaces",
+      "missing": "12-missing",
+      "corrupt": "13-shift"
+    },
+    "V17-03": {
+      "requirement": "Pin original, macro and native definition bytes independently before opening a document.",
+      "present": "test_original_package",
+      "missing": "test_missing_definitions",
+      "corrupt": "test_replaced_definitions"
+    },
+    "V17-04": {
+      "requirement": "Expose 13 VarSet inputs and preserve isolated parametric builds, comparison and reset.",
+      "present": "UI09-variant",
+      "missing": "test_missing_control",
+      "corrupt": "test_wrong_default"
+    },
+    "V17-05": {
+      "requirement": "Require complete fresh passing evidence tied to the actual source, build, toolchain and candidate.",
+      "present": "test_accept_run",
+      "missing": "test_lost_check",
+      "corrupt": "test_stale_evidence"
+    }
+  },
+  "minimum_macro_line_percent": 96,
+  "files": {
+    "tests/check_v17.py": "27a4ff40a05ed78663702fa82a2d4c616ff9785b7684d0d5d338db4de09fbc9d",
+    "tests/contract.py": "8f5da70c8f5aa8a688cb4f06c3dbbd353064fc81bc54193338bc63da9ef8e7b3",
+    "tests/gui/driver.py": "fd42d3d23ca4fee788bcbf54827e5db0f51b94a9a1531c1d6d528b0cfd3563a9",
+    "tests/gui/measure.py": "4d916b98ad34eb27e56b19cfebd59c16afe926f82a210acfe9f00f8da09adaea",
+    "tests/run_gui.py": "21345b09500a744247b4b3354af8a8b01ea5eb4094beb38384a2822c69055d6b",
+    "tests/test_contract.py": "8a31bdd0896e5fe4eba77974491d8ee986f9aa81da4fa2e548089c0b16425bc2",
+    "scripts/verify.py": "20c01d25e7afddba8aa0d888071841e343bfbee5c67fc1eca7397b97c1b9ebce",
+    "requirements-test.txt": "dec570faecd0d8a95c5b5bb64314556b5082edabb4f592c674cd00f6cde26866"
+  },
+  "unit": [
+    "test_accept_run",
+    "test_bad_baseline_ids",
+    "test_bad_contact_count",
+    "test_changed_validator",
+    "test_coverage_loss",
+    "test_duplicate_keys",
+    "test_failed_numeric_evidence",
+    "test_feature_register",
+    "test_invalid_gui_check",
+    "test_lost_check",
+    "test_lost_native_evidence",
+    "test_matching_forged_status",
+    "test_mismatched_provenance",
+    "test_stale_evidence",
+    "test_wrong_defect",
+    "test_wrong_runtime",
+    "test_definition_guards_independently",
+    "test_duplicate_field_set",
+    "test_missing_control",
+    "test_missing_definitions",
+    "test_original_package",
+    "test_replaced_definitions",
+    "test_unapproved_script",
+    "test_wrong_default",
+    "test_wrong_reference"
+  ]
+}

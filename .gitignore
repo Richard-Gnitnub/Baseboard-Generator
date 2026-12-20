@@ -1,0 +1,11 @@
+.idea/
+.venv/
+__pycache__/
+*.py[cod]
+*.FCBak
+*.FCStd?
+.coverage*
+coverage.xml
+htmlcov/
+evidence/
+build/
