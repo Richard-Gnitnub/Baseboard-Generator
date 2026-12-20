@@ -2,6 +2,14 @@
 
 Build an editable plywood frame in FreeCAD 26.3 and compare it with the [original V17 model](reference/Baseboards_v17_Parametric.FCStd). This project is independent of installation-specific layouts.
 
+## V19 complete assembly
+
+Run [Baseboard_V19.FCMacro](macro/Baseboard_V19.FCMacro) in FreeCAD 26.3. Choose **Reset to V19** and **Build new board** for the approved placement A. Both brace layers and all leg passages start enabled. The outer panels and upper braces are translucent to expose the corner joints. Use **Save As** to keep the assembly.
+
+**Complete baseboard** contains 19 plywood parts, four 200 mm reference legs and four side collars. Each collar seats on the lower brace, flush against two inside walls. The leg axis sits 20.1 mm from both walls. The plywood has 41.2 mm open notches and matching tab slots. The spare top collar is a hidden reference, excluded from the 27 installed parts. The leg and both collar geometries are locked to the V17 originals. The 150 mm end fixing setback remains independent.
+
+**Read active VarSets** copies the board inputs, including the upper brace choice. Board length, width and plywood thickness drive the positions. Inspect **Corner fit A** and **End panel fixings** after edits. V19 requires open passages. For a plywood-only assembly use V18. The comparison tab compares installed parts with the original 15-part V17 frame.
+
 ## V18 end panel fixings
 
 Run [Baseboard_V18.FCMacro](macro/Baseboard_V18.FCMacro) in FreeCAD 26.3. Use **Build new board** to generate an unsaved frame. **Read active VarSets** imports the 13 original controls and uses 150 mm for a V17 source. A V18 source also supplies the setback. **Reset to V18** restores all 14 defaults. The comparison column always uses V17.
@@ -33,6 +41,7 @@ git show "$base:policy/preflight.py" > "$scratch/preflight.py"
 .venv/bin/python -I "$scratch/preflight.py" --base "$base"
 .venv/bin/python -I scripts/verify.py --base "$base" --output "$scratch/v17"
 .venv/bin/python -I -B v18/verify.py --base "$base" --output "$scratch/v18"
+.venv/bin/python -I -B v19/verify.py --base "$base" --output "$scratch/v19"
 ```
 
 Each command refuses a reused output directory. Each writes a fresh board, raw test results, coverage and a receipt tied to the commit, tree, selected base, toolchain and input hashes. Never launch the internal GUI drivers manually. They are for disposable FreeCAD processes only.
@@ -47,9 +56,11 @@ Each command refuses a reused output directory. Each writes a fresh board, raw t
 
 V18 adds [six requirements](v18/acceptance.py) with 26 GUI checks, 15 native checks and 16 permanent input or evidence defects. The native test fills only the old fixing patterns on a copy of V17, then cuts the expected geometry independently and compares both placed ends. It uses the original legs and collars as test obstacles. The V18 acceptance module requires 100% line and branch coverage. The GUI test requires at least 96% of the V18 macro's executable lines.
 
+V19 adds [eight requirements](v19/contract19.py) and 68 checks. The package test compares the three embedded accessory solids byte for byte with V17, even if the claimed checksums are replaced. FreeCAD checks local geometry, placed solids, actual flange contact, passages, wiring and the full reopened assembly. Negative cases include a missing brace, a shifted collar, an altered bore and a severed placement expression. V19 retains the 100% acceptance coverage and 96% macro line coverage gates.
+
 ## Review policy
 
-Use a feature branch and an owner-reviewed pull request. The required **V17 frame regression** runs on the proposed merge and validates its exact parents. Review workflow changes explicitly because GitHub reads the workflow from the proposed merge. The same required job runs V17 first, then V18. Both receipts must pass on the same commit. The initial V18 review starts from the V17-only main commit. Later builds compare the V18 macro and checks with the protected base before executing them.
+Use a feature branch and an owner-reviewed pull request. The required **V17 frame regression** runs on the proposed merge and validates its exact parents. Review workflow changes explicitly because GitHub reads the workflow from the proposed merge. The required job runs V17, V18 and V19. All three receipts must pass on the same commit. Each revision preserves its predecessors. After the first review of a revision, builds compare its generator and checks with the protected base before execution.
 
 Keep the V17 suite and golden inputs frozen. Develop future generators as separate revisions with their own requirements, tests and checks. Any change to the protected contract needs explicit owner review separate from the change relying on it. Do not refresh a reference from a generated board.
 

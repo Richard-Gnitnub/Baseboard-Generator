@@ -38,6 +38,10 @@ jobs:
           if [[ "$BASE" != e77528ba74d1a5a09ae37e76957087b7bc270add ]]; then
             git diff --quiet "$BASE" HEAD -- v18 macro/Baseboard_V18.FCMacro
           fi
+          # Once placement A lands, freeze the V19 generator and its evidence rules.
+          if [[ "$BASE" != 8c95d656d574557ec44e16ef1463a67d1a2fc49b ]]; then
+            git diff --quiet "$BASE" HEAD -- v19 macro/Baseboard_V19.FCMacro
+          fi
       - name: Install the pinned FreeCAD 26.3 toolchain and test dependencies
         shell: bash
         run: |
@@ -72,6 +76,14 @@ jobs:
           dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I -B v18/verify.py \
             --base "$BASE" --head "$HEAD_SHA" --output "$out"
           jq -e --arg sha "$GITHUB_SHA" '.status == "PASS" and .commit == $sha and (.tests | length) == 57' "$out/receipt.json"
+      - name: Verify V19 locked stock, flush mounting and all 27 installed parts
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v19-evidence"
+          dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I -B v19/verify.py \
+            --base "$BASE" --head "$HEAD_SHA" --output "$out"
+          jq -e --arg sha "$GITHUB_SHA" '.status == "PASS" and .commit == $sha and (.tests | length) == 68' "$out/receipt.json"
       - name: Retain the exact run for review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -86,5 +98,13 @@ jobs:
         with:
           name: v18-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/v18-evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain V19 assembly and evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: v19-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v19-evidence/
           if-no-files-found: error
           retention-days: 30
