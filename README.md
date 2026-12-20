@@ -2,7 +2,15 @@
 
 Build an editable plywood frame in FreeCAD 26.3 and compare it with the [original V17 model](reference/Baseboards_v17_Parametric.FCStd). This project is independent of installation-specific layouts.
 
-## Use the generator
+## V18 end panel fixings
+
+Run [Baseboard_V18.FCMacro](macro/Baseboard_V18.FCMacro) in FreeCAD 26.3. Use **Build new board** to generate an unsaved frame. **Read active VarSets** imports the 13 original controls and uses 150 mm for a V17 source. A V18 source also supplies the setback. **Reset to V18** restores all 14 defaults. The comparison column always uses V17.
+
+In the saved model open **13 - End panel fixings (edit here)**. Edit **Setback** and recompute. Both ends follow this distance from each outside edge. The default centres on a 600 mm panel are 150 and 450 mm. Mating boards need matching centres. A 50 mm V17 panel will not align with the V18 pattern.
+
+The GUI disables generation on a clearance failure. Direct FreeCAD edits retain the requested value and update **GeometryStatus** and signed gaps. Check status after recomputing. A nonpositive gap fails, with 0.000001 mm tolerance. The setback never moves automatically. The Ø20 × 80 mm gauge checks a straight approach from the inside panel face. Actual hardware and tool fit remain unverified.
+
+## Reproduce the V17 reference
 
 1. Download [Baseboard_V17.FCMacro](macro/Baseboard_V17.FCMacro) and open it in FreeCAD's Macro menu.
 2. Leave the defaults to reproduce V17, or edit the **Proposed** column. **Read active VarSets** copies the 13 supported inputs from an open V17 board.
@@ -23,10 +31,11 @@ base=$(git rev-parse origin/main)
 scratch=$(mktemp -d)
 git show "$base:policy/preflight.py" > "$scratch/preflight.py"
 .venv/bin/python -I "$scratch/preflight.py" --base "$base"
-.venv/bin/python -I scripts/verify.py --base "$base" --output "$scratch/results"
+.venv/bin/python -I scripts/verify.py --base "$base" --output "$scratch/v17"
+.venv/bin/python -I -B v18/verify.py --base "$base" --output "$scratch/v18"
 ```
 
-The command refuses a reused output directory. It writes a fresh board, raw test results, coverage and a receipt tied to the commit, tree, selected base, toolchain and input hashes. Never launch the internal GUI drivers manually. They are for disposable FreeCAD processes only.
+Each command refuses a reused output directory. Each writes a fresh board, raw test results, coverage and a receipt tied to the commit, tree, selected base, toolchain and input hashes. Never launch the internal GUI drivers manually. They are for disposable FreeCAD processes only.
 
 ## What the checks protect
 
@@ -36,9 +45,11 @@ The command refuses a reused output directory. It writes a fresh board, raw test
 - 16 native checks compare the rebuilt frame with the original, force recomputation, change parameters, save and reopen. Permanent defects include a missing brace, a 0.5 mm shift, a stale array and a lost constraint.
 - Each [requirement](policy/v17.json) names its positive, missing and damaged cases. Empty, skipped, duplicated, stale and incomplete results fail verification. Coverage percentages alone cannot approve geometry.
 
+V18 adds [six requirements](v18/acceptance.py) with 26 GUI checks, 15 native checks and 16 permanent input or evidence defects. The native test fills only the old fixing patterns on a copy of V17, then cuts the expected geometry independently and compares both placed ends. It uses the original legs and collars as test obstacles. The V18 acceptance module requires 100% line and branch coverage. The GUI test requires at least 96% of the V18 macro's executable lines.
+
 ## Review policy
 
-Use a feature branch and an owner-reviewed pull request. The required **V17 frame regression** runs on the proposed merge and validates its exact parents. Review workflow changes explicitly because GitHub reads the workflow from the proposed merge. A green result covers the V17 checks only.
+Use a feature branch and an owner-reviewed pull request. The required **V17 frame regression** runs on the proposed merge and validates its exact parents. Review workflow changes explicitly because GitHub reads the workflow from the proposed merge. The same required job runs V17 first, then V18. Both receipts must pass on the same commit. The initial V18 review starts from the V17-only main commit. Later builds compare the V18 macro and checks with the protected base before executing them.
 
 Keep the V17 suite and golden inputs frozen. Develop future generators as separate revisions with their own requirements, tests and checks. Any change to the protected contract needs explicit owner review separate from the change relying on it. Do not refresh a reference from a generated board.
 

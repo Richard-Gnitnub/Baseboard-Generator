@@ -33,6 +33,11 @@ jobs:
           fi
           git show "$BASE:policy/preflight.py" > "$RUNNER_TEMP/base-check.py"
           python3 -I "$RUNNER_TEMP/base-check.py" --base "$BASE" --head "$HEAD_SHA"
+          # V18 is introduced against the last V17-only commit. Future changes
+          # must preserve the reviewed V18 generator and independent checks.
+          if [[ "$BASE" != e77528ba74d1a5a09ae37e76957087b7bc270add ]]; then
+            git diff --quiet "$BASE" HEAD -- v18 macro/Baseboard_V18.FCMacro
+          fi
       - name: Install the pinned FreeCAD 26.3 toolchain and test dependencies
         shell: bash
         run: |
@@ -59,11 +64,27 @@ jobs:
           dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I scripts/verify.py \
             --base "$BASE" --head "$HEAD_SHA" --output "$out"
           jq -e --arg sha "$GITHUB_SHA" '.status == "PASS" and .commit == $sha and (.tests | length) == 71' "$out/receipt.json"
+      - name: Verify V18 end fixings, adaptive clearances and saved frame
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v18-evidence"
+          dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I -B v18/verify.py \
+            --base "$BASE" --head "$HEAD_SHA" --output "$out"
+          jq -e --arg sha "$GITHUB_SHA" '.status == "PASS" and .commit == $sha and (.tests | length) == 57' "$out/receipt.json"
       - name: Retain the exact run for review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: v17-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/v17-evidence/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Retain V18 assembly and evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: v18-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v18-evidence/
           if-no-files-found: error
           retention-days: 30
