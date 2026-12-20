@@ -38,11 +38,14 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends flatpak xvfb xauth dbus-x11 python3-venv libgl1-mesa-dri
+          sudo apt-get install -y --no-install-recommends flatpak xvfb xauth dbus-x11 python3-venv libgl1-mesa-dri mesa-utils
           /usr/bin/python3 -m venv "$RUNNER_TEMP/venv"
           "$RUNNER_TEMP/venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r requirements-test.txt
           flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
           flatpak --user install --noninteractive --no-related -y flathub org.freecad.FreeCAD
+          # This KDE runtime needs its own Mesa drivers inside the Flatpak.
+          flatpak --user install --noninteractive --no-related -y flathub org.freedesktop.Platform.GL.default//25.08
+          xvfb-run -a env LIBGL_ALWAYS_SOFTWARE=1 glxinfo -B
           pin=$(jq -r .flatpak policy/v17.json)
           if [[ "$(flatpak info --show-commit org.freecad.FreeCAD)" != "$pin" ]]; then
             flatpak --user update --noninteractive --no-related -y --commit="$pin" org.freecad.FreeCAD
