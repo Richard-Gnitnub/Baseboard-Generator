@@ -1,0 +1,65 @@
+ID,Group,Entry,Receiver,X_mm,Y_mm,Z_mm,Drive,Modes
+A01,A,EndWest,SideSouth,-450,-294,30,+X,Solid Through Off
+A02,A,EndWest,SideSouth,-450,-294,120,+X,Solid Through Off
+A03,A,SideSouth,EndWest,-444,-300,75,+Y,Solid Through Off
+A04,A,EndEast,SideSouth,450,-294,30,-X,Solid Through Off
+A05,A,EndEast,SideSouth,450,-294,120,-X,Solid Through Off
+A06,A,SideSouth,EndEast,444,-300,75,+Y,Solid Through Off
+A07,A,EndEast,SideNorth,450,294,30,-X,Solid Through Off
+A08,A,EndEast,SideNorth,450,294,120,-X,Solid Through Off
+A09,A,SideNorth,EndEast,444,300,75,-Y,Solid Through Off
+A10,A,EndWest,SideNorth,-450,294,30,+X,Solid Through Off
+A11,A,EndWest,SideNorth,-450,294,120,+X,Solid Through Off
+A12,A,SideNorth,EndWest,-444,300,75,-Y,Solid Through Off
+B01,B,EndWest,LowerBraceSW,-450,-178,6,+X,Solid Through Off
+B02,B,SideSouth,LowerBraceSW,-328,-300,6,+Y,Solid Through Off
+B03,B,EndWest,BraceSW,-450,-178,144,+X,Solid Through
+B04,B,SideSouth,BraceSW,-328,-300,144,+Y,Solid Through
+B05,B,EndEast,LowerBraceSE,450,-178,6,-X,Solid Through Off
+B06,B,SideSouth,LowerBraceSE,328,-300,6,+Y,Solid Through Off
+B07,B,EndEast,BraceSE,450,-178,144,-X,Solid Through
+B08,B,SideSouth,BraceSE,328,-300,144,+Y,Solid Through
+B09,B,EndEast,LowerBraceNE,450,178,6,-X,Solid Through Off
+B10,B,SideNorth,LowerBraceNE,328,300,6,-Y,Solid Through Off
+B11,B,EndEast,BraceNE,450,178,144,-X,Solid Through
+B12,B,SideNorth,BraceNE,328,300,144,-Y,Solid Through
+B13,B,EndWest,LowerBraceNW,-450,178,6,+X,Solid Through Off
+B14,B,SideNorth,LowerBraceNW,-328,300,6,-Y,Solid Through Off
+B15,B,EndWest,BraceNW,-450,178,144,+X,Solid Through
+B16,B,SideNorth,BraceNW,-328,300,144,-Y,Solid Through
+C01,C,SideSouth,Cross1,-338,-300,21.375,+Y,Solid Through Off
+C02,C,SideSouth,Cross1,-338,-300,77.625,+Y,Solid Through Off
+C03,C,SideSouth,Cross2,-112.66666667,-300,21.375,+Y,Solid Through Off
+C04,C,SideSouth,Cross2,-112.66666667,-300,77.625,+Y,Solid Through Off
+C05,C,SideSouth,Cross3,112.66666667,-300,21.375,+Y,Solid Through Off
+C06,C,SideSouth,Cross3,112.66666667,-300,77.625,+Y,Solid Through Off
+C07,C,SideSouth,Cross4,338,-300,21.375,+Y,Solid Through Off
+C08,C,SideSouth,Cross4,338,-300,77.625,+Y,Solid Through Off
+C09,C,EndWest,Long1,-450,-188,21.375,+X,Solid Through Off
+C10,C,EndWest,Long1,-450,-188,77.625,+X,Solid Through Off
+C11,C,EndWest,Long2,-450,0,21.375,+X,Solid Through Off
+C12,C,EndWest,Long2,-450,0,77.625,+X,Solid Through Off
+C13,C,EndWest,Long3,-450,188,21.375,+X,Solid Through Off
+C14,C,EndWest,Long3,-450,188,77.625,+X,Solid Through Off
+C15,C,SideNorth,Cross1,-338,300,21.375,-Y,Solid Through Off
+C16,C,SideNorth,Cross1,-338,300,77.625,-Y,Solid Through Off
+C17,C,SideNorth,Cross2,-112.66666667,300,21.375,-Y,Solid Through Off
+C18,C,SideNorth,Cross2,-112.66666667,300,77.625,-Y,Solid Through Off
+C19,C,SideNorth,Cross3,112.66666667,300,21.375,-Y,Solid Through Off
+C20,C,SideNorth,Cross3,112.66666667,300,77.625,-Y,Solid Through Off
+C21,C,SideNorth,Cross4,338,300,21.375,-Y,Solid Through Off
+C22,C,SideNorth,Cross4,338,300,77.625,-Y,Solid Through Off
+C23,C,EndEast,Long1,450,-188,21.375,-X,Solid Through Off
+C24,C,EndEast,Long1,450,-188,77.625,-X,Solid Through Off
+C25,C,EndEast,Long2,450,0,21.375,-X,Solid Through Off
+C26,C,EndEast,Long2,450,0,77.625,-X,Solid Through Off
+C27,C,EndEast,Long3,450,188,21.375,-X,Solid Through Off
+C28,C,EndEast,Long3,450,188,77.625,-X,Solid Through Off
+D01,D,LowerBraceSW,Long1,-408,-188,0,+Z,Solid Through Off
+D02,D,LowerBraceSW,Cross1,-338,-258,0,+Z,Solid Through Off
+D03,D,LowerBraceSE,Long1,408,-188,0,+Z,Solid Through Off
+D04,D,LowerBraceSE,Cross4,338,-258,0,+Z,Solid Through Off
+D05,D,LowerBraceNE,Long3,408,188,0,+Z,Solid Through Off
+D06,D,LowerBraceNE,Cross4,338,258,0,+Z,Solid Through Off
+D07,D,LowerBraceNW,Long3,-408,188,0,+Z,Solid Through Off
+D08,D,LowerBraceNW,Cross1,-338,258,0,+Z,Solid Through Off
