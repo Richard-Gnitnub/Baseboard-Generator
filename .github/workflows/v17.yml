@@ -1,0 +1,66 @@
+name: V17 engineering checks
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review, edited]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  frame:
+    name: V17 frame regression
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify the exact tree with the protected base before executing the macro or tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$(git rev-parse HEAD)" == "$GITHUB_SHA" ]]
+          [[ "$BASE" =~ ^[0-9a-f]{40}$ ]]
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            [[ "$HEAD_SHA" =~ ^[0-9a-f]{40}$ ]]
+          fi
+          git show "$BASE:policy/preflight.py" > "$RUNNER_TEMP/base-check.py"
+          python3 -I "$RUNNER_TEMP/base-check.py" --base "$BASE" --head "$HEAD_SHA"
+      - name: Install the pinned FreeCAD 26.3 toolchain and test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends flatpak xvfb xauth dbus-x11 python3-venv libgl1-mesa-dri
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --only-binary=:all: --require-hashes -r requirements-test.txt
+          flatpak --user remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak --user install --noninteractive --no-related -y flathub org.freecad.FreeCAD
+          pin=$(jq -r .flatpak policy/v17.json)
+          if [[ "$(flatpak info --show-commit org.freecad.FreeCAD)" != "$pin" ]]; then
+            flatpak --user update --noninteractive --no-related -y --commit="$pin" org.freecad.FreeCAD
+          fi
+          [[ "$(flatpak info --show-commit org.freecad.FreeCAD)" == "$pin" ]]
+      - name: Rebuild from the macro, reopen and compare with the original
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v17-evidence"
+          dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I scripts/verify.py \
+            --base "$BASE" --head "$HEAD_SHA" --output "$out"
+          jq -e --arg sha "$GITHUB_SHA" '.status == "PASS" and .commit == $sha and (.tests | length) == 71' "$out/receipt.json"
+      - name: Retain the exact run for review
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: v17-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v17-evidence/
+          if-no-files-found: error
+          retention-days: 30
