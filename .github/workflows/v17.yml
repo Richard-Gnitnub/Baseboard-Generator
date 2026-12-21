@@ -13,7 +13,7 @@ jobs:
   frame:
     name: V17 frame regression
     runs-on: ubuntu-24.04
-    timeout-minutes: 85
+    timeout-minutes: 105
     env:
       BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
@@ -65,6 +65,10 @@ jobs:
           # V25 adds a switch to the approved V24 diamond layout.
           if [[ "$BASE" != b6d3d2528a636c7ea573a44d82181e27066859bb ]]; then
             git diff --quiet "$BASE" HEAD -- v25 macro/Baseboard_V25.FCMacro
+          fi
+          # V26 adds the reviewed full-height member option to V25.
+          if [[ "$BASE" != ceadacf1043e7e522ef180ce2611ed9aa382e0fd ]]; then
+            git diff --quiet "$BASE" HEAD -- v26 macro/Baseboard_V26.FCMacro
           fi
       - name: Install the pinned FreeCAD 26.3 toolchain and test dependencies
         shell: bash
@@ -221,6 +225,36 @@ jobs:
           cmp "$out/coverage.svg" v25/coverage.svg
           jq -r '"V25 macro coverage  **\(.macro_lines.covered) of \(.macro_lines.executable) lines**  ·  100% contract line and branch coverage"' \
             "$out/receipt.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify V26 full-height members and fingered diamonds
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v26-evidence"
+          dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I -B v26/verify.py \
+            --base "$BASE" --head "$HEAD_SHA" --output "$out"
+          jq -e --arg sha "$GITHUB_SHA" '
+            .status == "PASS" and .commit == $sha and .upper_brace == "Solid" and
+            .flange_seat == "upper" and (.tests | length) == 194 and (.features | length) == 19 and
+            .full_height == true and .diamond_mode == "Enabled" and
+            (.model | type == "string" and test("^[a-f0-9]{64}$")) and
+            .model == .artifacts["gui/Rebuilt.FCStd"] and
+            (.diamonds | keys == ["Maximum","Off","Solid","Through"] and
+              all(.[]; .height_mm == 150 and .clashes == 0 and .lap_z_mm == 81 and .plain_lap_z_mm == 75 and
+                .pilots == 48 and .fingers == .slots and .fingers == .diamond_screws and
+                .fingers == 4 * .plates and .contacts == 2 * .plates) and
+              all((.Solid, .Through, .Off); .grid == [3,4] and .plates == 8 and .gap_mm == 48) and
+              all((.Solid, .Through); .solids == 35 and .frame_screws == 64) and
+              .Off.solids == 31 and .Off.frame_screws == 56 and
+              .Maximum.grid == [3,5] and .Maximum.plates == 11 and .Maximum.gap_mm == 29) and
+            (.without_diamonds | .height_mm == 150 and .solids == 27 and .fingers == 0 and
+              .slots == 0 and .plates == 0 and .diamond_screws == 0 and .plain_lap_z_mm == 75) and
+            (.changed_height | .height_mm == 155 and .lap_z_mm == 83.5 and .plain_lap_z_mm == 77.5) and
+            (.blocked_width | .width_mm == 100 and .blocked == true) and
+            (.legacy | .height_mm == 75 and .plates == 8 and .slots == 0)
+          ' "$out/receipt.json"
+          cmp "$out/coverage.svg" v26/coverage.svg
+          jq -r '"V26 macro coverage  **\(.macro_lines.covered) of \(.macro_lines.executable) lines**  ·  100% contract line and branch coverage"' \
+            "$out/receipt.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain the exact run for review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -295,5 +329,14 @@ jobs:
         with:
           name: v25-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/v25-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Retain V26 full-height assembly, joint measurements and coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: v26-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v26-evidence/
           if-no-files-found: error
           retention-days: 30
