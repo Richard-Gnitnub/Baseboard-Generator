@@ -1,6 +1,6 @@
 # Reproduce the checks
 
-Run the [protected workflow](../.github/workflows/v17.yml) on a clean feature branch. The owner reviews the pull request before merge. The required job is **V17 frame regression**. It runs every revision from V17 to V24 on one commit. Pull requests also check both parents of the proposed merge. Keep policy reviews separate from the design changes they govern.
+Run the [protected workflow](../.github/workflows/v17.yml) on a clean feature branch. The owner reviews the pull request before merge. The required job is **V17 frame regression**. It runs every revision from V17 to V25 on one commit. Pull requests also check both parents of the proposed merge. Keep policy reviews separate from the design changes they govern.
 
 ## Local run
 
@@ -16,7 +16,7 @@ python3 -I "$out/base.py" --base "$base"
 python3 -m venv "$out/venv"
 python="$out/venv/bin/python"
 "$python" -m pip install --only-binary=:all: --require-hashes -r requirements-test.txt
-for version in 17 18 19 20 21 22 23 24
+for version in 17 18 19 20 21 22 23 24 25
 do
   check="v$version/verify.py"
   if [ "$version" = 17 ]; then check=scripts/verify.py; fi
@@ -28,7 +28,7 @@ Never start internal drivers in a desktop session. Each verifier launches dispos
 
 ## Read the evidence
 
-Each artifact contains a machine-readable `receipt.json` with status, commit, tree, inputs, tests and coverage. Compare all eight receipts with the same Git SHA. Check the [V17 policy](../policy/v17.json) and [V24 requirements](../v24/contract24.py) for the expected inventory and defect cases.
+Each artifact contains a machine-readable `receipt.json` with status, commit, tree, inputs, tests and coverage. Compare all nine receipts with the same Git SHA. Check the [V17 policy](../policy/v17.json) and [V25 requirements](../v25/contract25.py) for the expected inventory and defect cases.
 
 | Suite | Checks | Main comparison |
 |---|---:|---|
@@ -40,11 +40,14 @@ Each artifact contains a machine-readable `receipt.json` with status, commit, tr
 | [V22](../v22/verify.py) | 148 | Blind pilot controls, geometry and mode changes |
 | [V23](../v23/verify.py) | 196 | Plywood screw controls, installed countersinks and receiving material |
 | [V24](../v24/verify.py) | 266 | Diamond spacing, clear grids, installed plates and screw paths |
+| [V25](../v25/verify.py) | 331 | Optional reinforcement, saved switch, unchanged frame and independent limits |
 
-The eight suites run 1,010 named checks. Every revision uses its own immutable input manifest. For V23 compare the [approved centres](../v23/positions.csv) with each of the three installed configurations. The 70 GUI cases, 46 native cases and 80 defect cases cover 35 requirements. The GUI test exercises a five-longitudinal build with wiring clearance at 750 mm and rejects the 650 mm wiring conflict. V22 and earlier retain the original 650 mm case.
+The nine suites run 1,341 named checks. Every revision uses its own immutable input manifest. For V23 compare the [approved centres](../v23/positions.csv) with each of the three installed configurations. The 70 GUI cases, 46 native cases and 80 defect cases cover 35 requirements. The GUI test exercises a five-longitudinal build with wiring clearance at 750 mm and rejects the 650 mm wiring conflict. V22 and earlier retain the original 650 mm case.
 
 V24 retains those 744 checks. Its 85 GUI, 61 native and 120 defect cases cover 47 requirements. Test pitch ceilings separately from clear member counts. Check the 948/949 mm length threshold, a 4 × 4 overlap, the 1,000 × 720 mm wiring conflict, the 95 mm inset exclusion and a 2 × 2 layout clear of all braces. Reopen the saved assembly, resize the grid and plates, check all three brace options and restore the original. The native checks compare actual solids, hole centres, attachment, material around the shanks, access and spacing with independently calculated positions.
 
-The README coverage badge reports executed V24 macro lines in isolated GUI checks. The verifier renders it from the measured line counts and rejects stale artwork. The workflow retains the SVG, XML contract coverage and complete missing-line list. The minimum is 96% for macro lines and 100% for the acceptance contract including branches. These percentages measure software execution. Physical fit, loads, fasteners and CAM need separate validation.
+V25 adds 95 GUI, 76 native and 160 defect checks across 59 requirements. The V25 artifact contains two Solid boards. Compare `gui/Rebuilt.FCStd` (disabled) with `gui/Enabled.FCStd` and their separate previews. Verify the hashes and check `without_diamonds` and `diamonds` for all three upper brace modes. A disabled frame must lose only its plates and their four screws per plate. Compare actual solids and countersinks against the saved totals. Reopen with a custom 120 mm width and 10 mm gap, re-enable and compare the fitted members. A 4 × 4 grid with 140 mm plates must be blocked when enabled. The frame alone must still reject wiring and fixing conflicts.
+
+The README coverage badge reports executed V25 macro lines in isolated GUI checks. The verifier renders it from the measured line counts and rejects stale artwork. The workflow retains the SVG, XML contract coverage and complete missing-line list. The minimum is 96% for macro lines and 100% for the acceptance contract including branches. These percentages measure software execution. Physical fit, loads, fasteners and CAM need separate validation.
 
 Use the original [V17 macro](../macro/Baseboard_V17.FCMacro) to reproduce the reference. The supplied [V17 model](../reference/Baseboards_v17_Parametric.FCStd) and all previously approved generator revisions stay frozen. Never derive a reference from a candidate.

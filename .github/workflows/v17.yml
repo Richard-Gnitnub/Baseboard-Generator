@@ -13,7 +13,7 @@ jobs:
   frame:
     name: V17 frame regression
     runs-on: ubuntu-24.04
-    timeout-minutes: 70
+    timeout-minutes: 85
     env:
       BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
       HEAD_SHA: ${{ github.event.pull_request.head.sha || '' }}
@@ -61,6 +61,10 @@ jobs:
           # V24 depends on the complete approved plywood screw schedule.
           if [[ "$BASE" != a6e8a8064e5f6197b9183455ebd7e6613086e48a ]]; then
             git diff --quiet "$BASE" HEAD -- v24 macro/Baseboard_V24.FCMacro
+          fi
+          # V25 adds a switch to the approved V24 diamond layout.
+          if [[ "$BASE" != b6d3d2528a636c7ea573a44d82181e27066859bb ]]; then
+            git diff --quiet "$BASE" HEAD -- v25 macro/Baseboard_V25.FCMacro
           fi
       - name: Install the pinned FreeCAD 26.3 toolchain and test dependencies
         shell: bash
@@ -182,6 +186,41 @@ jobs:
           cmp "$out/coverage.svg" v24/coverage.svg
           jq -r '"V24 macro coverage  **\(.macro_lines.covered) of \(.macro_lines.executable) lines**  ·  100% contract line and branch coverage"' \
             "$out/receipt.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify V25 with and without diamonds for all three brace modes
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v25-evidence"
+          dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I -B v25/verify.py \
+            --base "$BASE" --head "$HEAD_SHA" --output "$out"
+          jq -e --arg sha "$GITHUB_SHA" '
+            .status == "PASS" and .commit == $sha and .upper_brace == "Solid" and
+            .flange_seat == "upper" and (.tests | length) == 331 and (.features | length) == 59 and
+            (.collar_pilots | .brace == 24 and .side == 12 and .end == 12 and
+              .diameter_mm == 2 and .depth_mm == 8 and .back_mm == 4) and
+            (.plywood_screws | .Solid.count == 64 and .Through.count == 64 and .Off.count == 56 and
+              .Solid.groups == [12,16,28,8] and .Through.groups == [12,16,28,8] and
+              .Off.groups == [12,8,28,8] and all(.[]; .screw_mm == 3.5 and .engagement_mm == 18 and
+              .clearance_mm == 4 and .head_mm == 8 and .max_axis_error_mm <= 0.000001)) and
+            (.diamonds | .Solid.solids == 35 and .Through.solids == 35 and .Off.solids == 31 and
+              .Maximum.grid == [3,5] and .Maximum.plates == 11 and (.Maximum.gap_mm - 29 | fabs) <= 0.000001 and
+              all((.Solid, .Through, .Off); .grid == [3,4] and .plates == 8 and (.gap_mm - 48 | fabs) <= 0.000001 and
+                  .screws == 32 and .gauges == 32 and .contacts == 16) and
+              all(.[]; .limits == [3,5] and .width_mm == 140 and .target_mm == 5 and
+                  .blocked == false and .clashes == 0 and .wire_mm >= 14.36)) and
+            .diamond_mode == "Disabled" and .model != .enabled_model and
+            all((.model, .enabled_model); type == "string" and test("^[a-f0-9]{64}$")) and
+            .model == .artifacts["gui/Rebuilt.FCStd"] and .enabled_model == .artifacts["gui/Enabled.FCStd"] and
+            (.without_diamonds | type == "object" and keys == ["Off","Solid","Through"] and
+              all(.[]; .enabled == false and .blocked == false and .grid == [3,4] and
+                .plates == 0 and .diamond_screws == 0 and .limits == [0,0] and .clear == [0,0] and
+                .width_mm == 140 and .target_mm == 5) and
+              all((.Solid, .Through); .solids == 27 and .plywood == 19 and .screws == 64) and
+              .Off.solids == 23 and .Off.plywood == 15 and .Off.screws == 56)
+          ' "$out/receipt.json"
+          cmp "$out/coverage.svg" v25/coverage.svg
+          jq -r '"V25 macro coverage  **\(.macro_lines.covered) of \(.macro_lines.executable) lines**  ·  100% contract line and branch coverage"' \
+            "$out/receipt.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain the exact run for review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -247,5 +286,14 @@ jobs:
         with:
           name: v24-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/v24-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Retain V25 enabled and disabled assemblies, measurements and coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: v25-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v25-evidence/
           if-no-files-found: error
           retention-days: 30
