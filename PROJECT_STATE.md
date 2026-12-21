@@ -55,3 +55,24 @@ The owner approved the Ø2 × 8 mm blind pilots in corner review 07. The V21 bas
 Solid places the brace pilots on the upper underside. Through and Off place them on the lower top face. The southwest and northeast local brace rows are (63, t) and (t, 62) mm in Solid for t = 20, 35 and 50 mm. The other corners exchange 62 and 63. Through and Off reverse these assignments. Panel centres lie 61 mm from the inside corner at 30, 60 and 90 mm from the occupied seat. Default heights are 48, 78 and 108 mm in Solid and 42, 72 and 102 mm otherwise. The Ø3.2 mm collar bores, Ø6.2 mm leg bolt holes, fitting clearances, wiring openings and independent 150 mm end setback remain unchanged.
 
 The [V22 contract](v22/contract22.py) adds seven pilot requirements. The independent geometry checks subtract the approved holes from the V17 master profiles with the V18 end pattern. They verify all installed axes, contact faces and remaining material through edits and reopening. The [verification guide](docs/verification.md) describes coverage, retained tests and evidence. Hardware access remains BLOCKED pending fastener and tool selection. Physical testing, CAM and manufacture are NOT RUN.
+
+## V23 plywood screw fixings
+
+The owner approved screw review 01 for all three upper brace modes. The reviewed V22 base is `1be3abecabf82c92a35c00b928696dc80a477df8`, tree `3e3da588db6a1274541bafac1d04981b37096dd3`. Its Solid model has SHA-256 `24728511cd66e6333c7196561c6f58be2cf799e45eef4a7db8c4863a7fdc5bc3`. The original approved CSV has SHA-256 `308355d81f67a2380732be4eee193550e56f618c1af466a8c3c3808e3954fdae`. The [committed copy](v23/positions.csv) changes CRLF to LF only. Its SHA-256 is `452aa1d5956c4a57a69f5b88a6e1ec83e1ef9688e4d69fcd7f53606212b736a5`.
+
+`PlywoodScrewParameters` owns seven independent lengths. `ScrewDiameter` and `ScrewLength` default to 3.5 and 30 mm. `ClearanceDiameter` and `HeadDiameter` default to 4 and 8 mm. The 90° countersink tapers over 2 mm, leaving a straight clearance through the remaining 10 mm. Each fixing passes through one piece. The generator checks the entire nominal 18 mm shank reach inside another piece. The drawing specified no receiving pilot. The model keeps the receiving material intact and excludes hardware solids from the assembly count. The 48 blind collar pilots remain independent.
+
+| Group | Default entry rule in mm | Solid | Through | Off |
+|---|---|---:|---:|---:|
+| A | `CornerStation` 30 from top and bottom through ends, one at mid-height through each side finger | 12 | 12 | 12 |
+| B | `BraceStation` 110 from inside corner along each adjoining panel, centred on the fitted brace thickness | 16 | 16 | 8 |
+| C | Two shoulder centres at each grid end, Z 21.375 and 77.625 at default height | 28 | 28 | 28 |
+| D | `GridStation` 30 from inside wall along each outer member, upwards through the lower brace | 8 | 8 | 8 |
+
+Native Hole features and linear patterns track the frame, grid and upper option. The rotated SE and NW lower braces share the original lower pilot feature through a linked base. Their two member insets exchange axes. A 30 mm screw falls 7.5 mm short of a grid half-lap. All twelve crossings stay unscrewed.
+
+**Retained defect.** On a 650 mm board with five longitudinals at 100 mm inset, two upper shoulder axes in each end fall at Y ±106.5, Z 77.625. They intersect Ø30 wiring openings centred at Y ±100, Z 75. V23 rejects the combination and tracks the nearest opening in the live VarSet. The 750 mm five-member and 650 mm four-member configurations clear these openings. Do not omit individual fixings to force a build.
+
+The [V23 contract](v23/contract23.py) checks saved geometry against independent V17 profiles with only the approved changes. It includes mode changes, height edits, handed stock, missing and displaced cuts, uncovered threads, lost drivers, altered source data and incomplete evidence. Check `GeometryStatus` on all VarSets after direct edits. FreeCAD permits invalid edits to be saved. Regenerating through the GUI also checks actual material around each nominal screw path.
+
+The approved digital study used a straight Ø20 × 80 mm approach gauge. The minimum separation between proposed screw envelopes is 10.25 mm. The surface rim at groups A and B is only 2 mm. Actual tool and screw fit remain BLOCKED pending hardware confirmation. Ply splitting, clamping, holding strength, load tests, CAM and manufacturing are NOT RUN. Digital checks do not authorise fabrication.

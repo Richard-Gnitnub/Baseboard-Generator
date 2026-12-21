@@ -54,6 +54,10 @@ jobs:
           if [[ "$BASE" != bd125f3ebff8149038df0fc0a24f0d0024e422a2 ]]; then
             git diff --quiet "$BASE" HEAD -- v22 macro/Baseboard_V22.FCMacro
           fi
+          # V23 is introduced only against the reviewed V22 base.
+          if [[ "$BASE" != 1be3abecabf82c92a35c00b928696dc80a477df8 ]]; then
+            git diff --quiet "$BASE" HEAD -- v23 macro/Baseboard_V23.FCMacro
+          fi
       - name: Install the pinned FreeCAD 26.3 toolchain and test dependencies
         shell: bash
         run: |
@@ -128,6 +132,26 @@ jobs:
           cmp "$out/coverage.svg" v22/coverage.svg
           jq -r '"V22 macro coverage  **\(.macro_lines.covered) of \(.macro_lines.executable) lines**  ·  100% contract line and branch coverage"' \
             "$out/receipt.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify V23 plywood screw positions, all three modes and coverage
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v23-evidence"
+          dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I -B v23/verify.py \
+            --base "$BASE" --head "$HEAD_SHA" --output "$out"
+          jq -e --arg sha "$GITHUB_SHA" '
+            .status == "PASS" and .commit == $sha and .upper_brace == "Solid" and
+            .flange_seat == "upper" and (.tests | length) == 196 and (.features | length) == 35 and
+            (.collar_pilots | .brace == 24 and .side == 12 and .end == 12 and
+              .diameter_mm == 2 and .depth_mm == 8 and .back_mm == 4) and
+            (.plywood_screws | .Solid.count == 64 and .Through.count == 64 and .Off.count == 56 and
+              .Solid.groups == [12,16,28,8] and .Through.groups == [12,16,28,8] and
+              .Off.groups == [12,8,28,8] and all(.[]; .screw_mm == 3.5 and .engagement_mm == 18 and
+              .clearance_mm == 4 and .head_mm == 8 and .max_axis_error_mm <= 0.000001))
+          ' "$out/receipt.json"
+          cmp "$out/coverage.svg" v23/coverage.svg
+          jq -r '"V23 macro coverage  **\(.macro_lines.covered) of \(.macro_lines.executable) lines**  ·  100% contract line and branch coverage"' \
+            "$out/receipt.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain the exact run for review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -175,5 +199,14 @@ jobs:
         with:
           name: v22-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/v22-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Retain V23 assembly, plywood screw measurements and coverage
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: v23-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v23-evidence/
           if-no-files-found: error
           retention-days: 30
