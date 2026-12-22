@@ -35,7 +35,10 @@ GUI = (
     "reject-bound-width",
     "unchanged",
 )
-GUARDS = ("validation", "failed-cleanup", "plain", "plain-read", "lost-controls", "reset")
+GUARDS = (
+    "validation", "lap-corner", "dense-cross", "dense-long", "failed-cleanup",
+    "plain", "plain-read", "lost-controls", "reset",
+)
 NATIVE = (
     "lower",
     "lower-recomputed",
@@ -56,6 +59,9 @@ NATIVE = (
     "mode-Off",
     "mode-Solid",
     "restored",
+    "lap-corner",
+    "dense-cross",
+    "dense-long",
     "width-75",
     "width-90",
     "blocked-width",
@@ -71,7 +77,7 @@ REQUIREMENTS = {
     "PF07-08-bearing": ("full", "missing-ring", "corner-cut", "deep-pilot"),
     "PF09-countersinks": ("lower", "missing-bore", "enlarged-bore"),
     "PF14-alignment": ("changed-insets", "more-members", "missing-finger", "shifted-ring"),
-    "PF15-seats": ("full-recomputed", "missing-seat", "old-seat"),
+    "PF15-seats": ("full-recomputed", "missing-seat", "old-seat", "lap-corner", "dense-cross", "dense-long"),
     "PF16-panel-only": ("full", "lower", "missing-bore", "enlarged-bore", "disconnected-SideSouth"),
     "PF17-replacement": ("restored", "mode-Solid", "disconnected-PerimeterFormer", "corner-cut"),
 }
@@ -270,7 +276,7 @@ def validate(args, out, receipt):
     cov.xml_report(outfile=str(out / "coverage.xml"))
     receipt.update(coverage_version=coverage.__version__, contract_coverage=100)
     tests = gui + list(checks)
-    require(len(tests) == len(set(tests)) == 67, "V27 inventory")
+    require(len(tests) == len(set(tests)) == 73, "V27 inventory")
     require(
         snapshot(args) == revision
         and capture("flatpak", "info", "--show-commit", APP) == runtime

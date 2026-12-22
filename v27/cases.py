@@ -116,6 +116,37 @@ def legacy(doc):
     record("restored", inspect_board(doc, detailed=False))
 
 
+def corner_limits(doc):
+    """Exercise direct edits with plate pitch restrictions out of the way."""
+    board, former = doc.BoardParameters, doc.FormerParameters
+    doc.DiamondParameters.Enabled = False
+    # First the corner rebate reaches the first lap. The two dense layouts
+    # instead place a second member inside the triangle outside the band.
+    for name, leg, cross, long, nx, ny, expected in (
+        ("lap-corner", 170, 90, 90, 4, 3, "FAIL - corner reaches lap"),
+        ("dense-cross", 150, 90, 100, 18, 3, "FAIL - corner reaches inner member"),
+        ("dense-long", 150, 100, 90, 4, 11, "FAIL - corner reaches inner member"),
+    ):
+        board.BraceLegLength = leg
+        board.CrossMemberInset, board.LongitudinalInset = cross, long
+        board.CrossMemberCount, board.LongitudinalCount = nx, ny
+        settle(doc)
+        require(
+            former.GeometryStatus == expected
+            and former.Installed == former.ScrewCount == former.FingerCount == 0
+            and doc.PerimeterFormer.LinkedObject == doc.EmptyUpperBrace
+            and doc.DiamondParameters.DiamondCount == 0,
+            f"{name} failed to suppress former ({former.GeometryStatus})",
+        )
+        record(name, former.GeometryStatus)
+    board.BraceLegLength = 150
+    board.CrossMemberInset = board.LongitudinalInset = 100
+    board.CrossMemberCount, board.LongitudinalCount = 4, 3
+    doc.DiamondParameters.Enabled = True
+    settle(doc)
+    inspect_board(doc, detailed=False)
+
+
 def run():
     require(
         App.Version()[:4] == ["26", "3", "0", "49480 (Git)"]
@@ -140,6 +171,7 @@ def run():
     record("full-recomputed", inspect_board(doc, detailed=False))
     damage(doc)
     legacy(doc)
+    corner_limits(doc)
     for w in (75, 90):
         doc.FormerParameters.BandWidth = w
         settle(doc)

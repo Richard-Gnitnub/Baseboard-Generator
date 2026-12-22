@@ -42,9 +42,9 @@ Each artifact contains a machine-readable `receipt.json` with status, commit, tr
 | [V24](../v24/verify.py) | 266 | Diamond spacing, clear grids, installed plates and screw paths |
 | [V25](../v25/verify.py) | 331 | Optional reinforcement, saved switch, unchanged frame and independent limits |
 | [V26](../v26/verify.py) | 194 | Full-height members, through fingers, relieved slots and local half-laps |
-| [V27](../v27/verify.py) | 67 | Flush former, 14 finger screws and both saved grid heights |
+| [V27](../v27/verify.py) | 73 | Flush former, 14 finger screws, corner seat limits and both saved grid heights |
 
-The eleven suites run 1,602 named checks. Every revision uses its own immutable input manifest. For V23 compare the [approved centres](../v23/positions.csv) with each of the three installed configurations. The 70 GUI cases, 46 native cases and 80 defect cases cover 35 requirements. The GUI test exercises a five-longitudinal build with wiring clearance at 750 mm and rejects the 650 mm wiring conflict. V22 and earlier retain the original 650 mm case.
+The eleven suites run 1,608 named checks. Every revision uses its own immutable input manifest. For V23 compare the [approved centres](../v23/positions.csv) with each of the three installed configurations. The 70 GUI cases, 46 native cases and 80 defect cases cover 35 requirements. The GUI test exercises a five-longitudinal build with wiring clearance at 750 mm and rejects the 650 mm wiring conflict. V22 and earlier retain the original 650 mm case.
 
 V24 retains those 744 checks. Its 85 GUI, 61 native and 120 defect cases cover 47 requirements. Test pitch ceilings separately from clear member counts. Check the 948/949 mm length threshold, a 4 × 4 overlap, the 1,000 × 720 mm wiring conflict, the 95 mm inset exclusion and a 2 × 2 layout clear of all braces. Reopen the saved assembly, resize the grid and plates, check all three brace options and restore the original. The native checks compare actual solids, hole centres, attachment, material around the shanks, access and spacing with independently calculated positions.
 

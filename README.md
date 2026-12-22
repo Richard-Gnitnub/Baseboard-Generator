@@ -9,7 +9,7 @@ Run [Baseboard_V27.FCMacro](macro/Baseboard_V27.FCMacro) in FreeCAD 26.3. Choose
 
 Select **Former** under **Upper brace or former**. Set **Former width** to the required straight band width. The 20 mm default widens at each corner to carry the Solid collar. Both sets of separate braces disappear. The former is flush with the panels. Only its integral fingers take screws, one at each end of every grid member.
 
-After saving, use `CornerBraceParameters.UpperBraceMode` to switch modes and `FormerParameters.BandWidth` to resize the ring. Check `FormerParameters.GeometryStatus` after edits. The nominal 100 mm insets allow both 20 and 90 mm bands. Changing either member count or inset moves the fingers, seats and screw holes together. Use **Read active VarSets** to build another board from existing controls.
+After saving, use `CornerBraceParameters.UpperBraceMode` to switch modes and `FormerParameters.BandWidth` to resize the ring. Check `FormerParameters.GeometryStatus` after edits. The nominal 100 mm insets allow both 20 and 90 mm bands. Changing either member count or inset moves the fingers, seats and screw holes together. Both heights use the same plan limits. Keep the corner rebates clear of the first lap and the inner members clear of the corner extensions. Use **Read active VarSets** to build another board from existing controls.
 
 With the lower grid there is a **51 mm gap** to the former on the example board. No risers or substitute lower supports are fitted. Lower support needs separate review before physical use. The nominal 2 mm countersink rim and plywood edge performance also need physical checks.
 

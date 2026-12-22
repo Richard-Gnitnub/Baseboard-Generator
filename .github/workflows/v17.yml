@@ -267,8 +267,8 @@ jobs:
           dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I -B v27/verify.py \
             --base "$BASE" --head "$HEAD_SHA" --output "$out"
           jq -e --arg sha "$GITHUB_SHA" '
-            .status == "PASS" and .commit == $sha and (.tests | length) == 67 and
-            (.tests | unique | length) == 67 and (.features | length) == 6 and
+            .status == "PASS" and .commit == $sha and (.tests | length) == 73 and
+            (.tests | unique | length) == 73 and (.features | length) == 6 and
             .contract_coverage == 100 and (.macro_lines | .covered / .executable >= 0.96) and
             .models["Full.FCStd"] == .artifacts["Full.FCStd"] and
             .models["Lower.FCStd"] == .artifacts["Lower.FCStd"] and

@@ -114,6 +114,22 @@ def guard_session(g):
     rejects("read_values", None)
     invalid("clearance_gaps", Setback=50)
     check("validation", g.values() == defaults)
+    # The stock finger pitch alone is insufficient. Exercise both sides of
+    # the seat limits without the independent plate spacing constraint.
+    former = dict(defaults, UpperBraceMode="Former", Enabled=False, CrossMemberInset=90)
+    for name, fields, fix, message in (
+        ("lap-corner", dict(LongitudinalInset=90, BraceLegLength=170), dict(BraceLegLength=167), "first lap"),
+        ("dense-cross", dict(CrossMemberCount=18), dict(BandWidth=26), "inner member"),
+        ("dense-long", dict(LongitudinalInset=90, LongitudinalCount=11), dict(BandWidth=27), "inner member"),
+    ):
+        bad = dict(former, **fields)
+        try:
+            api["former_inputs"](bad)
+        except ValueError as exc:
+            check(name, message in str(exc), str(exc))
+        else:
+            raise AssertionError("Accepted " + name)
+        api["former_inputs"](dict(bad, **fix))
     # Real failed build must leave the source active and the next build possible.
     source = App.ActiveDocument
     g.controls["PassageExtraClearance"].setValue(34)

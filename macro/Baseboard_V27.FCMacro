@@ -1661,10 +1661,19 @@ def former_inputs(p):
     inset = min(p["LongitudinalInset"], p["CrossMemberInset"])
     if w <= EPS or w >= inset - (t+p["SlotClearance"])/2 - EPS:
         raise ValueError("Keep the former width positive and short of the first lap.")
-    if min(dimensions(p)[1:]) <= h/4 + EPS:
+    pitches = dimensions(p)[1:]
+    if min(pitches) <= h/4 + EPS:
         raise ValueError("Member pitch must exceed the former finger width.")
     if p["BraceLegLength"] < 150 - EPS:
         raise ValueError("The former needs at least 150 mm corners for the Solid collar margin.")
+    # Check the common profile in plan for both grid heights. At the near
+    # face of an outer member the 45 degree corner runs half a ply farther.
+    reach = p["BraceLegLength"] + t/2
+    if reach + (t+p["SlotClearance"])/2 >= p["CrossMemberInset"] + p["LongitudinalInset"] - EPS:
+        raise ValueError("The former corner rebate reaches the first lap. Increase the insets.")
+    for axis, pitch in zip(("Longitudinal", "CrossMember"), pitches):
+        if p[axis+"Count"] > 2 and reach > w + p[axis+"Inset"] + pitch + EPS:
+            raise ValueError("The former corner reaches an inner member. Increase the band width or pitch.")
     if p["ScrewLength"] + p["HeadDiameter"]/2 >= h - t - 7*h/16:
         raise ValueError("Shorten the former screws to clear the shoulder screws.")
 
@@ -1686,13 +1695,23 @@ def install_former(doc, values):
     derived("WidthLimit", "Distance", "min(V_Master.sf_margin_x; V_Master.sf_margin_y) - V_Master.slot_w / 2")
     derived("FingerWidth", "Distance", "V_Master.frame_H / 4")
     derived("CornerClip", "Distance", "max(0 mm; V_Master.Brace_l - 2 * BandWidth)")
+    derived("CornerLapGap", "Distance", "V_Master.sf_margin_x + V_Master.sf_margin_y - V_Master.Brace_l"
+            " - (V_Master.ply_t + V_Master.slot_w) / 2")
+    # Only outer members receive a longer seat. For a two-member family
+    # both are outer members, so the band alone imposes no minimum here.
+    for axis, name in (("x", "Longitudinal"), ("y", "CrossMember")):
+        derived(name+"MinimumBand", "Distance", f"V_Master.sf_n_{axis} > 2 ? "
+                f"max(0 mm; V_Master.Brace_l + V_Master.ply_t / 2 - V_Master.sf_margin_{axis}"
+                f" - V_Master.sf_{axis}_pitch) : 0 mm")
     derived("GeometryStatus", "String",
             "CornerBraceParameters.UpperBraceMode != 3 ? <<Off>> : "
             "(BandWidth <= 0.000001 mm ? <<FAIL - former width>> : "
             "(BandWidth + 0.000001 mm >= WidthLimit ? <<FAIL - former reaches lap>> : "
             "(min(V_Master.sf_x_pitch; V_Master.sf_y_pitch) <= FingerWidth + 0.000001 mm ? "
             "<<FAIL - fingers overlap>> : (V_Master.Brace_l < 149.999999 mm ? <<FAIL - collar margin>> : "
-            "<<PASS - former>>))))")
+            "(CornerLapGap <= 0.000001 mm ? <<FAIL - corner reaches lap>> : "
+            "(BandWidth + 0.000001 mm < max(LongitudinalMinimumBand; CrossMemberMinimumBand) ? "
+            "<<FAIL - corner reaches inner member>> : <<PASS - former>>))))))")
     derived("Installed", "Integer", "GeometryStatus == <<PASS - former>> ? 1 : 0")
     derived("EffectiveWidth", "Distance", "Installed == 1 ? BandWidth : 20 mm")
     derived("FingerCount", "Integer", "Installed * 2 * (V_Master.sf_n_x + V_Master.sf_n_y)")
