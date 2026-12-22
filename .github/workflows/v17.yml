@@ -70,6 +70,10 @@ jobs:
           if [[ "$BASE" != ceadacf1043e7e522ef180ce2611ed9aa382e0fd ]]; then
             git diff --quiet "$BASE" HEAD -- v26 macro/Baseboard_V26.FCMacro
           fi
+          # Protect the first reviewed V27 implementation and its independent measurements.
+          if [[ "$BASE" != d33354428d6f38de50d7c22ef691c96e80b19eae ]]; then
+            git diff --quiet "$BASE" HEAD -- v27 macro/Baseboard_V27.FCMacro
+          fi
       - name: Install the pinned FreeCAD 26.3 toolchain and test dependencies
         shell: bash
         run: |
@@ -255,6 +259,28 @@ jobs:
           cmp "$out/coverage.svg" v26/coverage.svg
           jq -r '"V26 macro coverage  **\(.macro_lines.covered) of \(.macro_lines.executable) lines**  ·  100% contract line and branch coverage"' \
             "$out/receipt.json" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify V27 perimeter former and panel fixings
+        shell: bash
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/v27-evidence"
+          dbus-run-session -- "$RUNNER_TEMP/venv/bin/python" -I -B v27/verify.py \
+            --base "$BASE" --head "$HEAD_SHA" --output "$out"
+          jq -e --arg sha "$GITHUB_SHA" '
+            .status == "PASS" and .commit == $sha and (.tests | length) == 67 and
+            (.tests | unique | length) == 67 and (.features | length) == 6 and
+            .contract_coverage == 100 and (.macro_lines | .covered / .executable >= 0.96) and
+            .models["Full.FCStd"] == .artifacts["Full.FCStd"] and
+            .models["Lower.FCStd"] == .artifacts["Lower.FCStd"] and
+            .models["Full.FCStd"] != .models["Lower.FCStd"] and
+            .full.full_height and (.lower.full_height == false) and .lower.lower_gap_mm == 51 and
+            all((.full, .lower); .grid == [3,4] and .solids == 28 and .band_mm == 20 and
+              .fingers == 14 and .former_screws == 14 and .panel_seats == 14 and .pilots == 48 and
+              .frame_screws == 40 and .diamond_screws == 32 and .shank_checks == 86 and
+              .total_screws == 86 and .flange_checks == 4 and .clashes == 0)
+          ' "$out/receipt.json"
+          jq -r '"V27 macro coverage  **\(.macro_lines.covered) of \(.macro_lines.executable) lines**  ·  100% contract line and branch coverage"' \
+            "$out/receipt.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain the exact run for review
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -338,5 +364,14 @@ jobs:
         with:
           name: v26-${{ github.sha }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/v26-evidence/
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Retain V27 full and lower boards, previews and measurements
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: v27-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/v27-evidence/
           if-no-files-found: error
           retention-days: 30
