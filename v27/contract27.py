@@ -6,7 +6,7 @@ from contract import require, sha
 from contract20 import declaration
 
 BASE = "5e19d5e112e881b382d1396d620b114c56bb5a3a6e1068e67f6b696e244d0b6b"
-MACRO = "13a9aae6a68bf6bffc26c7a06f36dc449782be44c06d2f1d1e3fefdd004800e3"
+MACRO = "76df983a3be4095e8231692f1397e3aa83690ff354e113d61f88850d02074151"
 MODES = ("Off", "Through", "Solid", "Former")
 
 
